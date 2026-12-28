@@ -28,7 +28,9 @@ jobs:
           node --test --experimental-test-coverage --test-coverage-include='**/ui/native.js' --test-reporter=lcov tests/ui.cjs > native.lcov
           grep -Fx 'SF:ui/native.js' native.lcov
           grep -Fx 'end_of_record' native.lcov
+      # Dependabot runs without Actions secrets. Keep coverage and scan trusted pushes to main.
       - name: Analyze
+        if: github.event_name == 'push' || github.actor != 'dependabot[bot]'
         uses: SonarSource/sonarqube-scan-action@df8fcbf68e4d0aa897a60b23717c13dec6bfe079 # v9.0.0
         env:
           SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
