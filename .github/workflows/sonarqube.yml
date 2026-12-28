@@ -15,9 +15,6 @@ jobs:
   analyze:
     if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-24.04
-    permissions:
-      contents: read
-      id-token: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -31,15 +28,14 @@ jobs:
           node --test --experimental-test-coverage --test-coverage-include='**/ui/native.js' --test-reporter=lcov tests/ui.cjs > native.lcov
           grep -Fx 'SF:ui/native.js' native.lcov
           grep -Fx 'end_of_record' native.lcov
-      - name: Authenticate to SonarQube Cloud
-        id: auth
-        uses: SonarSource/sonarqube-auth-action@b372e2c2930aadfcc4f4399446da1e12772709ad # v1.2.0
       - name: Analyze
         uses: SonarSource/sonarqube-scan-action@70bad232163b09d998ea0707ee80c0ec80798c16 # v8.5.1
+        env:
+          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
         with:
           args: >
-            -Dsonar.organization=${{ steps.auth.outputs.organization }}
-            -Dsonar.projectKey=${{ steps.auth.outputs.project-key }}
+            -Dsonar.organization=recmedia
+            -Dsonar.projectKey=solarssk_glinet-infrastructure
             -Dsonar.tests=tests
             -Dsonar.exclusions=tests/**
             -Dsonar.javascript.lcov.reportPaths=native.lcov
