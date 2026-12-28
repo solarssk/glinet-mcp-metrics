@@ -55,6 +55,15 @@ async function run() {
   assert.equal(context.error, 'Invalid device');
   assert.equal(context.busy, false);
   assert.equal(calls.length, 4);
+
+  const startup = {...component.data(), request: async () => { throw new Error('Offline'); }};
+  const loading = component.render.call(startup, render).children.at(-1);
+  assert.equal(loading.props.attrs.role, 'status');
+  assert.equal(loading.children, 'Loading settings…');
+  await component.methods.load.call(startup);
+  const failed = component.render.call(startup, render).children.at(-1);
+  assert.equal(failed.props.attrs.role, 'alert');
+  assert.equal(failed.children, 'Offline');
 }
 
 run().catch(error => {
